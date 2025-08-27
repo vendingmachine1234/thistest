@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Abaca Scanner</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Add Urbanist font import */
+        @import url('https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+        
+        :root {
+            --primary-color: #2E7D32;
+            --secondary-color: #1B5E20;
+            --accent-color: #81C784;
+            --background-color: #f8f9fa;
+            --card-color: #ffffff;
+            --text-color: #212529;
+            --error-color: #dc3545;
+            --nav-bg: #ffffff;
+            --nav-active: #1B5E20;
+            --nav-inactive: #757575;
+            --nav-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+            --floating-btn-size: 56px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Update specific text elements to ensure Urbanist is applied */
+        .header-title, 
+        .did-you-know-title,
+        .grades-title,
+        .view-all,
+        .grade-name,
+        .grade-price,
+        .grade-title,
+        .confidence,
+        .price-display,
+        .info-section h6,
+        .info-section p,
+        .help-modal-title,
+        .help-tip-title,
+        .help-tip-description,
+        .error-title,
+        .error-message,
+        .loading-text,
+        .btn-label,
+        .nav-label,
+        .search-bar,
+        .abaca-definition,
+        .modal-title,
+        .error-message,
+        .btn-try-again {
+            font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        /* Make sure buttons use Urbanist */
+        button,
+        input,
+        select,
+        textarea {
+            font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body, html {
+            font-family: 'Urbanist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            touch-action: manipulation;
+        }
+
+        .app-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .content {
+            padding-top: 80px;
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            padding-bottom: 72px;
+            -webkit-overflow-scrolling: touch;
+        }
+  
+        @media (max-width: 480px) {
+            .header-container {
+                padding: 10px 12px;
+            }
+            
+            .abaca-icon {
+                font-size: 1.4rem;
+                margin-right: 8px;
+            }
+            
+            .header-title {
+                font-size: 1.1rem;
+            }
+            
+            .user-icon {
+                font-size: 1.4rem;
+            }
+            
+            .content {
+                padding-top: 60px;
+            }
+        }
+
+        /* Header with abaca icon and title - Fixed with smooth animation */
+        .header-container {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background-color: white;
+            position: fixed;
+            border-bottom-left-radius: 25px;
+            border-bottom-right-radius: 25px;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            transform: translateY(0);
+            border-bottom: none;
+        }
+
+        /* Add border only when scrolled (for smaller screens) */
+        @media (max-width: 400px) {
+            .header-container {
+                transition: all 0.3s ease, border-bottom 0.3s ease;
+            }
+            
+            .header-container.compact {
+                border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            }
+        }
+
+        /* Hide header when scrolling down */
+        .header-container.hide {
+            transform: translateY(-100%);
+        }
+                                  
+        /* Compact header when scrolling down */
+        .header-container.compact {
+            padding: 10px 16px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-container.compact .abaca-icon {
+            font-size: 1.5rem;
+        }
+        
+        .header-container.compact .header-title {
+            font-size: 1.1rem;
+        }
+
+        .abaca-icon {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-right: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .header-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin: 0;
+            transition: all 0.3s ease;
+        }
+
+        /* User icon styles */
+        .user-icon-container {
+            margin-left: auto;
+        }
+
+        .user-icon {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            opacity: 0.8;
+            transition: all 0.3s ease;
+        }
+        
+        .header-container.compact .user-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Modern Minimalist Search Bar */
+        .search-container {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .search-bar-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(0, 0, 0, 0.3);
+            font-size: 0.95rem;
+            z-index: 2;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 42px;
+            border-radius: 25px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            font-size: 0.95rem;
+            background-color: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+            appearance: none;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.2);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--nav-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: var(--nav-shadow);
+            height: 72px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 0 8px;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            height: 100%;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--nav-inactive);
+            text-decoration: none;
+            font-size: 0.75rem;
+            padding: 8px 4px;
+            transition: all 0.3s ease;
+            opacity: 0.8;
+            font-weight: 500;
+            min-width: 64px;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        .nav-item.active {
+            color: var(--nav-active);
+            opacity: 1;
+        }
+
+        .nav-item i {
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            display: block;
+        }
+
+        .floating-btn {
+            position: absolute;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: var(--floating-btn-size);
+            height: var(--floating-btn-size);
+            background: var(--secondary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+            cursor: pointer;
+            z-index: 1001;
+            transition: all 0.3s ease;
+            border: none;
+            outline: none;
+        }
+
+        .floating-btn:active {
+            transform: translateX(-50%) scale(0.95);
+        }
+
+        .floating-btn i {
+            font-size: 1.8rem;
+        }
+
+        /* Camera View Styles */
+        .camera-view {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: transparent;
+            z-index: 2000;
+            flex-direction: column;
+            padding-top: 0;
+        }
+
+        .camera-header {
+            position: absolute;
+            top: env(safe-area-inset-top, 0);
+            right: 0;
+            padding: 8px;
+            display: flex;
+            justify-content: flex-end;
+            z-index: 2001;
+            background: transparent;
+        }
+
+        .camera-close-btn {
+            color: white;
+            font-size: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Reset camera-preview positioning */
+        .camera-preview {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .scan-instruction {
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+            font-family: 'Urbanist', sans-serif;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+            white-space: nowrap;
+            text-align: center;
+            background-color: transparent;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .scan-instruction i {
+            margin-right: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* For very small screens */
+        @media (max-width: 400px) {
+            .scan-instruction {
+                font-size: 0.85rem;
+                top: 12%;
+                padding: 6px 12px;
+            }
+        }
+
+        .camera-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Scan overlay */
+        .camera-preview .scan-overlay {
+            position: absolute;
+            width: 85%;
+            height: 85%;
+            max-width: 280px;
+            max-height: 280px;
+            border: 3px solid white;
+            border-radius: 8px;
+            box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Scanning animation */
+        .scan-overlay::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent-color);
+            animation: scan 2s linear infinite;
+            border-radius: 4px;
+        }
+
+        @keyframes scan {
+            0% { top: 0; opacity: 1; }
+            50% { top: calc(100% - 4px); opacity: 1; }
+            51% { opacity: 0; }
+            100% { top: 0; opacity: 0; }
+        }
+
+        /* Camera Controls */
+        .camera-controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2001;
+            height: 100px;
+            padding-bottom: env(safe-area-inset-bottom, 0);
+            border-top: none;
+        }
+
+        .camera-controls-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            height: 100%;
+        }
+
+        .camera-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            font-size: 0.7rem;
+            padding: 6px 4px;
+            transition: all 0.3s ease;
+            opacity: 0.9;
+            font-weight: 500;
+            min-width: 56px;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            background: none;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        .camera-nav-item i {
+            font-size: 1.2rem;
+            margin-bottom: 2px;
+        }
+
+        .camera-nav-item:active {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Camera capture button */
+        .camera-capture-btn {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 64px;
+            height: 64px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            z-index: 1001;
+            transition: all 0.2s ease;
+            border: 4px solid var(--accent-color);
+        }
+
+        .camera-capture-btn:active {
+            transform: translateX(-50%) scale(0.95);
+        }
+
+        .camera-capture-btn i {
+            font-size: 1.5rem;
+        }
+
+        /* Loading Screen */
+        .loading-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: white;
+            z-index: 3000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+            min-height: 200px;
+            height: 100%;
+        }
+
+        /* Matrix-style scanning overlay with modern animation */
+        .scan-overlay {
+            position: absolute;
+            width: 85%;
+            height: 85%;
+            max-width: 280px;
+            max-height: 280px;
+            border: none;
+            border-radius: 0;
+            box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: 
+                linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px),
+                linear-gradient(0deg, rgba(255,255,255,0.08) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+ 
+        /* Outer border with subtle pulse */
+        .scan-overlay::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 1px solid rgba(72, 207, 78, 0.5);
+            box-sizing: border-box;
+            pointer-events: none;
+            animation: border-pulse 3s ease-in-out infinite;
+        }
+
+        /* Modern scanning line with glow and trail effect */
+        .scan-overlay::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                       transparent 0%, 
+                       rgba(72, 207, 78, 0.8) 20%,
+                       rgba(72, 207, 78, 1) 50%,
+                       rgba(72, 207, 78, 0.8) 80%,
+                       transparent 100%);
+            box-shadow: 
+                0 0 10px rgba(72, 207, 78, 0.6),
+                0 0 20px rgba(72, 207, 78, 0.3);
+            animation: scan 2.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+            transform-origin: top;
+            opacity: 0;
+        }
+
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* Scanning Container */
+        .scanning-container {
+            width: 300px;
+            height: 300px;
+            position: relative;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            background-color: #f5f5f5;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        /* Preview Image */
+        #scanning-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            opacity: 0.9;
+            filter: contrast(1.05) brightness(1.02);
+        }
+        
+        /* Modern Scanning Line with Glow Effect */
+        .scanning-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(
+                to right,
+                transparent 0%,
+                rgba(72, 207, 78, 0.8) 20%,
+                rgba(72, 207, 78, 1) 50%,
+                rgba(72, 207, 78, 0.8) 80%,
+                transparent 100%
+            );
+            box-shadow: 
+                0 0 8px rgba(72, 207, 78, 0.6),
+                0 0 16px rgba(72, 207, 78, 0.4);
+            z-index: 2;
+            transform: translateY(-50%);
+            animation: scanning 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+        }
+
+        /* Scanning Grid - subtle background pattern */
+        .scanning-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(46, 125, 50, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(46, 125, 50, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            z-index: 1;
+        }
+
+        /* Scanning Animation */
+        @keyframes scanning {
+            0% {
+                top: 0;
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                top: 100%;
+                opacity: 0;
+            }
+        }
+
+        /* Position the upload button */
+        #upload-image {
+            position: relative;
+            right: -10px;
+        }
+
+        .loading-text {
+            font-size: 0.95rem;
+            color: var(--text-color);
+            margin-top: 12px;
+            font-weight: 500;
+        }
+
+        /* Full Screen Result Content */
+        .result-content {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: white;
+            z-index: 3000;
+            flex-direction: column;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .result-content.show {
+            transform: translateY(0);
+        }
+
+        /* Scanned image container */
+        .scanned-image-container {
+            border-radius: 0;
+            height: 600px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            background-color: #f5f5f5;
+        }
+
+        .scanned-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .grade-result {
+            padding: 16px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            background-color: white;
+            margin-top: -12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .grade-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 4px;
+            line-height: 1.2;
+        }
+
+        .confidence {
+            display: inline-block;
+            background-color: rgba(46, 125, 50, 0.1);
+            color: var(--primary-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0px;
+        }
+
+        .price-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin: 8px 0;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+
+        .price-display i {
+            font-size: 1rem;
+        }
+
+        .error-state .price-display {
+            color: var(--error-color);
+        }
+
+        .grade-info {
+            padding: 16px;
+        }
+
+        /* Add padding to grade info container to account for fixed footer */
+        .grade-info-container {
+            padding-bottom: 72px;
+            max-height: calc(100vh - 400px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .info-section {
+            margin-bottom: 16px;
+        }
+
+        .info-section h6 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .info-section h6 i {
+            margin-right: 8px;
+            font-size: 1rem;
+        }
+
+        .info-section p {
+            font-size: 0.9rem;
+            color: var(--text-color);
+            line-height: 1.5;
+            margin-bottom: 0;
+            max-width: 100%;
+            word-wrap: break-word;
+            white-space: normal;
+        }
+
+        /* Fix the result footer to stay at bottom */
+        .result-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px 16px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            background-color: white;
+            z-index: 1;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .retry-btn, .scan-again-btn {
+            background-color: #f5f5f5;
+            color: var(--text-color);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .retry-btn:active, .scan-again-btn:active {
+            background-color: #e0e0e0;
+            transform: translateY(1px);
+        }
+
+        .retry-btn i, .scan-again-btn i {
+            font-size: 0.9rem;
+        }
+
+        .done-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .done-btn:active {
+            background-color: var(--secondary-color);
+            transform: translateY(1px);
+        }
+
+        /* Error state */
+        .error-state .grade-title {
+            color: var(--error-color);
+        }
+        .error-state .done-btn {
+            background-color: var(--error-color);
+        }
+
+        /* Modern Error Modal */
+        .error-modal {
+            z-index: 3100;
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .error-modal.show {
+            opacity: 1;
+            display: flex;
+        }
+        
+        .error-modal .modal-content {
+            background-color: white;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 380px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transform: translateY(20px);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .error-modal.show .modal-content {
+            transform: translateY(0);
+        }
+        
+        .error-modal .modal-header {
+            background-color: white;
+            color: var(--error-color);
+            border-bottom: none;
+            padding: 20px 20px 0;
+        }
+        
+        .error-modal .modal-title {
+            color: var(--error-color);
+            font-weight: 600;
+        }
+        
+        .error-modal .modal-close {
+            color: var(--error-color);
+            opacity: 0.7;
+        }
+        
+        .error-modal .modal-body {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .error-icon {
+            font-size: 3rem;
+            color: var(--error-color);
+            margin-bottom: 15px;
+        }
+        
+        .error-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--error-color);
+            margin-bottom: 10px;
+        }
+        
+        .error-message {
+            color: #6c757d;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 0;
+        }
+        
+        .error-modal .modal-footer {
+            border-top: none;
+            padding: 0 20px 20px;
+            justify-content: center;
+        }
+        
+        .error-modal .btn-try-again {
+            background-color: var(--error-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 24px;
+            font-weight: 500;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        
+        .error-modal .btn-try-again:hover {
+            background-color: #c82333;
+        }
+        
+        .error-modal .btn-try-again:active {
+            transform: translateY(1px);
+        }
+
+        /* Very small devices (phones, 360px and down) */
+        @media (max-width: 360px) {
+            .content {
+                padding: 12px;
+                padding-bottom: 64px;
+            }
+
+            .bottom-nav {
+                height: 68px;
+            }
+
+            .nav-item {
+                min-width: 48px;
+                font-size: 0.6rem;
+                padding: 4px 2px;
+            }
+
+            .nav-item i {
+                font-size: 1.3rem;
+                margin-bottom: 3px;
+            }
+
+            .floating-btn {
+                width: 56px;
+                height: 56px;
+                bottom: 24px;
+            }
+
+            .floating-btn i {
+                font-size: 1.6rem;
+            }
+
+            .camera-controls {
+                height: 90px;
+            }
+
+            .camera-capture-btn {
+                width: 56px;
+                height: 56px;
+            }
+
+            .camera-capture-btn i {
+                font-size: 1.3rem;
+            }
+
+            .grade-title {
+                font-size: 1.3rem;
+            }
+
+            .confidence {
+                font-size: 0.8rem;
+            }
+
+            .price-display {
+                font-size: 0.85rem;
+            }
+
+            .info-section h6 {
+                font-size: 0.9rem;
+            }
+
+            .info-section p {
+                font-size: 0.85rem;
+            }
+
+            .retry-btn, .scan-again-btn {
+                padding: 8px 12px;
+                font-size: 0.85rem;
+            }
+
+            .done-btn {
+                padding: 8px 16px;
+                font-size: 0.85rem;
+            }
+            
+            .error-modal .modal-body {
+                padding: 15px;
+            }
+            
+            .error-icon {
+                font-size: 2.5rem;
+                margin-bottom: 12px;
+            }
+            
+            .error-title {
+                font-size: 1.1rem;
+            }
+            
+            .error-message {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Small devices (phones, 400px and down) */
+        @media (max-width: 400px) {
+            .nav-label {
+                display: none;
+            }
+
+            .camera-preview .scan-overlay {
+                width: 90%;
+                height: 90%;
+                max-width: 300px;
+                max-height: 300px;
+            }
+            
+            /* Adjusted scanned image container for small screens */
+            .scanned-image-container {
+                height: 400px !important;
+                max-height: 60vh !important;
+            }
+            
+            /* Keep scanning container at a reasonable size */
+            .scanning-container {
+                width: 280px !important;
+                height: 280px !important;
+            }
+            
+            /* Adjust camera controls for very small screens */
+            .camera-controls {
+                height: 90px;
+            }
+            
+            .camera-capture-btn {
+                width: 56px;
+                height: 56px;
+            }
+        }
+
+        /* Prevent zooming on input focus */
+        @media screen and (max-width: 767px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Camera header styles */
+        .camera-header {
+            left: 0;
+            justify-content: space-between;
+        }
+        
+        .camera-help-btn {
+            position: relative;
+            color: white;
+            font-size: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+        }
+        
+        .camera-close-btn {
+            background: transparent;
+            margin-right: 8px;
+        }
+
+        .camera-close-btn, .camera-help-btn {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            opacity: 0.9;
+        }
+
+        .camera-close-btn:hover, .camera-help-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.05);
+        }
+
+        .camera-close-btn:active, .camera-help-btn:active {
+            transform: scale(0.95);
+        }
+
+        .camera-close-btn i, .camera-help-btn i {
+            transition: transform 0.2s ease;
+        }
+
+        .camera-close-btn:active i, .camera-help-btn:active i {
+            transform: scale(0.9);
+        }
+
+        /* Modern minimalist icons */
+        .camera-close-btn i {
+            position: relative;
+            width: 16px;
+            height: 16px;
+        }
+
+        .camera-close-btn i::before,
+        .camera-close-btn i::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 18px;
+            height: 2px;
+            background-color: white;
+            border-radius: 1px;
+        }
+
+        .camera-close-btn i::before {
+            transform: translate(-50%, -50%) rotate(45deg);
+        }
+
+        .camera-close-btn i::after {
+            transform: translate(-50%, -50%) rotate(-45deg);
+        }
+
+        .camera-help-btn i {
+            position: relative;
+            width: 16px;
+            height: 16px;
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+
+        .camera-help-btn i::before {
+            content: '?';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-weight: bold;
+            font-size: 12px;
+            color: white;
+            line-height: 1;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 400px) {
+            .camera-close-btn, .camera-help-btn {
+                width: 36px;
+                height: 36px;
+            }
+            
+            .camera-close-btn i::before,
+            .camera-close-btn i::after {
+                width: 16px;
+            }
+            
+            .camera-help-btn i {
+                width: 14px;
+                height: 14px;
+            }
+            
+            .camera-help-btn i::before {
+                font-size: 10px;
+            }
+        }
+
+        /* Error modal close button */
+        .error-modal .modal-close {
+            background: transparent;
+            border: none;
+            font-size: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.2s ease;
+            padding: 0;
+            margin-left: auto;
+        }
+
+        .error-modal .modal-close:hover {
+            opacity: 1;
+        }
+
+        .error-modal .modal-close::before,
+        .error-modal .modal-close::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 18px;
+            height: 2px;
+            background-color: var(--error-color);
+            border-radius: 1px;
+        }
+
+        .error-modal .modal-close::before {
+            transform: translate(-50%, -50%) rotate(45deg);
+        }
+
+        .error-modal .modal-close::after {
+            transform: translate(-50%, -50%) rotate(-45deg);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 400px) {
+            .error-modal .modal-close {
+                width: 36px;
+                height: 36px;
+            }
+            
+            .error-modal .modal-close::before,
+            .error-modal .modal-close::after {
+                width: 16px;
+            }
+        }
+
+        /* Help Modal with Fixed Continue Button */
+        .help-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 3100;
+            background-color: white;
+            overflow-y: auto;
+            transition: opacity 0.3s ease;
+        }
+
+        .help-modal:not(.show) {
+            opacity: 0;
+        }
+
+        .help-modal.show {
+            opacity: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .help-modal-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .help-modal.show .help-modal-content {
+            transform: translateY(0);
+        }
+
+        .help-modal-header {
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 1;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .help-modal-body {
+            padding: 0 24px 24px;
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-top: 16px;
+        }
+        
+        .help-modal-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 30px;
+            text-align: center;
+            font-family: 'Urbanist', sans-serif;
+        }
+        
+        .continue-btn-container {
+            position: sticky;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 16px;
+            background: white;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            z-index: 1;
+        }
+
+        .continue-btn {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Urbanist', sans-serif;
+        }
+
+        .continue-btn:active {
+            background-color: var(--secondary-color);
+            transform: translateY(1px);
+        }
+        
+        .help-modal-close {
+            background: transparent;
+            border: none;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: all 0.2s ease;
+            padding: 0;
+            border-radius: 50%;
+        }
+
+        .help-modal-close:hover {
+            background: rgba(0, 0, 0, 0.05);
+            opacity: 1;
+        }
+
+        .help-modal-close::before,
+        .help-modal-close::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 1.5px;
+            background-color: var(--text-color);
+        }
+
+        .help-modal-close::before {
+            transform: rotate(45deg);
+        }
+
+        .help-modal-close::after {
+            transform: rotate(-45deg);
+        }
+
+        .help-section {
+            margin-bottom: 24px;
+        }
+
+        .help-section-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            letter-spacing: -0.2px;
+        }
+
+        .help-section-title i {
+            margin-right: 10px;
+            font-size: 0.9rem;
+            color: var(--primary-color);
+        }
+
+        .help-tips {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .help-tip {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .help-tip-icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background-color: rgba(46, 125, 50, 0.08);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            margin-top: 2px;
+        }
+
+        .help-tip-content {
+            flex: 1;
+        }
+
+        .help-tip-title {
+            font-weight: 500;
+            font-size: 0.92rem;
+            margin-bottom: 4px;
+            color: var(--text-color);
+            letter-spacing: -0.1px;
+        }
+
+        .help-tip-description {
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .example-images {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .example-image {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            position: relative;
+            padding-top: 100%;
+            background: #f8f8f8;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .example-image img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .example-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 6px;
+            font-size: 0.7rem;
+            text-align: center;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text-color);
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .example-correct .example-label {
+            color: var(--primary-color);
+        }
+
+        .example-incorrect .example-label {
+            color: var(--error-color);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 400px) {
+            .help-modal-header {
+                padding: 16px;
+            }
+            
+            .help-modal-body {
+                padding: 0 16px 16px;
+            }
+            
+            .help-tip {
+                gap: 10px;
+            }
+            
+            .example-images {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading text with bouncing dots */
+        .loading-text {
+            font-size: 0.95rem;
+            color: var(--text-color);
+            margin-top: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .bouncing-dots {
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            height: 1em;
+            margin-left: 4px;
+        }
+        
+        .bouncing-dots span {
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            margin: 0 2px;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        
+        .bouncing-dots span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+        
+        .bouncing-dots span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { 
+                transform: translateY(0);
+                opacity: 0.5;
+            }
+            40% { 
+                transform: translateY(-3px);
+                opacity: 1;
+            }
+        }
+
+        /* Small devices (phones, 400px and down) */
+        @media (max-width: 400px) {
+            .nav-label {
+                display: block;
+            }
+
+            .floating-btn {
+                width: 60px;
+                height: 60px;
+            }
+
+            .floating-btn i {
+                font-size: 1.7rem;
+            }
+        }
+
+
+        /* Abaca grades section */
+        .abaca-grades-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 24px 0 16px;
+            padding: 0 8px;
+        }
+
+        .grades-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin: 0;
+        }
+
+        .view-all {
+            font-size: 0.85rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* Grades carousel */
+        .grades-carousel {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            margin-bottom: 24px;
+            padding: 8px 0;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .grades-carousel::-webkit-scrollbar {
+            display: none;
+        }
+
+        .grade-card {
+            flex: 0 0 140px;
+            scroll-snap-align: start;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease;
+        }
+
+        .grade-card:active {
+            transform: scale(0.98);
+        }
+
+        .grade-image-container {
+            width: 100%;
+            height: 120px;
+            overflow: hidden;
+        }
+
+        .grade-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .grade-info {
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .grade-name {
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+
+        .grade-price {
+            font-size: 0.8rem;
+            color: var(--primary-color);
+            background: rgba(35, 100, 40, 0.2);
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        /* Save button styles */
+        .save-btn {
+            background-color: #f5f5f5;
+            color: var(--text-color);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .save-btn:active {
+            background-color: #e0e0e0;
+            transform: translateY(1px);
+        }
+
+        .save-btn i {
+            font-size: 0.9rem;
+        }
+
+        .save-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Button label styles */
+        .btn-label {
+            display: block;
+            font-size: 0.7rem;
+            margin-top: 4px;
+        }
+
+        .scan-again-btn, .save-btn, .retry-btn {
+            flex-direction: column;
+            padding: 8px 12px;
+            min-width: 60px;
+        }
+
+        .done-btn {
+            width: 100px;
+            padding: 8px 16px;
+        }
+
+        /* For small screens (400px and below) */
+        @media (max-width: 400px) {
+            .grade-info-container {
+                max-height: calc(100vh - 350px);
+            }
+            
+            /* Make the sections stack vertically */
+            .grade-info .row {
+                flex-direction: column;
+            }
+            
+            .grade-info .col-md-4 {
+                width: 100%;
+                margin-bottom: 16px;
+            }
+            
+            /* Ensure text is readable on small screens */
+            .info-section p {
+                font-size: 0.85rem;
+                line-height: 1.4;
+            }
+            
+            /* Adjust padding for small screens */
+            .grade-info {
+                padding: 12px;
+            }
+            
+            /* Make the scanned image container smaller */
+            .scanned-image-container {
+                height: 300px !important;
+            }
+        }
+
+        /* Back arrow in result view */
+        .result-back-arrow {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 10;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+            opacity: 0.8;
+        }
+
+        .result-back-arrow:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .result-back-arrow i {
+            color: white;
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .result-back-arrow:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        @media (max-width: 400px) {
+            .result-back-arrow {
+                top: 12px;
+                left: 12px;
+                width: 36px;
+                height: 36px;
+                opacity: 0.7;
+            }
+        }
+
+        /* Abaca loading icon with progress circle */
+        .abaca-icon-loading {
+            margin: 20px 0;
+            position: relative;
+            width: 60px;
+            height: 60px;
+        }
+
+        .abaca-icon-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .abaca-loading-icon {
+            position: absolute;
+            font-size: 2rem;
+            color: var(--primary-color);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+        }
+
+        .loading-circle {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .loading-circle-bg {
+            fill: none;
+            stroke: rgba(46, 125, 50, 0.1);
+            stroke-width: 3;
+        }
+
+        .loading-circle-fill {
+            fill: none;
+            stroke: var(--primary-color);
+            stroke-width: 3;
+            stroke-linecap: round;
+            transition: stroke-dasharray 0.3s ease;
+        }
+
+        /* Loading modal back arrow */
+        .loading-back-arrow {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 10;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .loading-back-arrow:hover {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .loading-back-arrow i {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 400px) {
+            .loading-back-arrow {
+                top: 12px;
+                left: 12px;
+                width: 36px;
+                height: 36px;
+            }
+        }
+
+        /* Search bar adjustments for small devices */
+        @media (max-width: 400px) {
+            .search-input {
+                background-color: white !important;
+                border-color: rgba(0, 0, 0, 0.1) !important;
+            }
+            
+            .search-icon {
+                color: rgba(0, 0, 0, 0.3) !important;
+            }
+        }
+
+        /* Share button in result view */
+        .result-share-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 10;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+            opacity: 0.8;
+            border: none;
+            outline: none;
+        }
+
+        .result-share-btn:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .result-share-btn i {
+            color: white;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .result-share-btn:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        @media (max-width: 400px) {
+            .result-share-btn {
+                top: 12px;
+                right: 12px;
+                width: 36px;
+                height: 36px;
+                opacity: 0.7;
+            }
+            
+            .result-share-btn i {
+                font-size: 1rem;
+            }
+        }
+        /* Grade-specific styling */
+        .s2 .grade-title,
+        .s2 .confidence,
+        .s2 .price-display,
+        .s2 .info-section h6 {
+            color: #2E7D32; /* Green */
+        }
+
+        .s3 .grade-title,
+        .s3 .confidence,
+        .s3 .price-display,
+        .s3 .info-section h6 {
+            color: #1B5E20; /* Darker green */
+        }
+
+        .m1 .grade-title,
+        .m1 .confidence,
+        .m1 .price-display,
+        .m1 .info-section h6 {
+            color: #81C784; /* Light green */
+        }
+
+        .g .grade-title,
+        .g .confidence,
+        .g .price-display,
+        .g .info-section h6 {
+            color: #4CAF50; /* Medium green */
+        }
+        /* Remove the scan overlay box */
+.camera-preview .scan-overlay {
+    display: none !important;
+}
+
+/* Remove the scanning animation */
+.scan-overlay::after {
+    display: none !important;
+}
+
+/* Remove the scanning line effect */
+.scanning-line {
+    display: none !important;
+}
+/* Quick Guide Styles */
+.quick-guide-container {
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 24px 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(46, 125, 50, 0.1);
+}
+
+.quick-guide-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(46, 125, 50, 0.1);
+}
+
+.quick-guide-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    margin: 0;
+    font-family: 'Urbanist', sans-serif;
+}
+
+.guide-icon {
+    font-size: 1.3rem;
+    color: var(--primary-color);
+    opacity: 0.7;
+}
+
+.guide-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.guide-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.step-number {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.step-content {
+    flex: 1;
+}
+
+.step-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-color);
+    margin: 0 0 4px 0;
+    font-family: 'Urbanist', sans-serif;
+}
+
+.step-description {
+    font-size: 0.85rem;
+    color: #666;
+    line-height: 1.4;
+    margin: 0;
+    font-family: 'Urbanist', sans-serif;
+}
+
+/* Responsive adjustments */
+@media (max-width: 400px) {
+    .quick-guide-container {
+        padding: 16px;
+        margin: 20px 0;
+    }
+    
+    .quick-guide-header {
+        margin-bottom: 16px;
+    }
+    
+    .guide-step {
+        gap: 10px;
+    }
+    
+    .step-number {
+        width: 24px;
+        height: 24px;
+        font-size: 0.8rem;
+    }
+    
+    .step-title {
+        font-size: 0.9rem;
+    }
+    
+    .step-description {
+        font-size: 0.8rem;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="content">
+            <!-- Main content -->
+            <div id="main-content">
+                <!-- Header with abaca icon and title -->
+                <div class="header-container">
+                    <i class="fas fa-leaf abaca-icon"></i>
+                    <h1 class="header-title">Abaca Scanner</h1>
+                    <div class="user-icon-container">
+                        <i class="fas fa-user-circle user-icon"></i>
+                    </div>
+                </div>
+                
+                <!-- Search bar -->
+                <div class="search-container">
+                    <div class="search-bar-wrapper">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" placeholder="Search abaca grades or scan...">
+                    </div>
+                </div>
+                
+                
+                <!-- Add this right below the abaca grades section -->
+<div class="quick-guide-container">
+    <div class="quick-guide-header">
+        <h4 class="quick-guide-title">Quick Guide</h4>
+        <i class="fas fa-info-circle guide-icon"></i>
+    </div>
+    <div class="guide-steps">
+        <div class="guide-step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+                <h5 class="step-title">Place under good lighting</h5>
+                <p class="step-description">Ensure the abaca fiber is well-lit for accurate scanning</p>
+            </div>
+        </div>
+        <div class="guide-step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+                <h5 class="step-title">Tap Start Scanning</h5>
+                <p class="step-description">Press the camera button to begin the scanning process</p>
+            </div>
+        </div>
+        <div class="guide-step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+                <h5 class="step-title">Get instant results</h5>
+                <p class="step-description">Receive grade classification (S2, S3, M1, G) with confidence score</p>
+            </div>
+        </div>
+    </div>
+</div>
+                <!-- Abaca grades section -->
+                <div class="abaca-grades-header">
+                    <h4 class="grades-title">Abaca Grades</h4>
+                    <a href="#" class="view-all">View all</a>
+                </div>
+
+                <div class="grades-carousel">
+                    <div class="grade-card">
+                        <div class="grade-image-container">
+                            <img src="images/s2.jpg" alt="Grade S2" class="grade-image">
+                        </div>
+                        <div class="grade-info">
+                            <span class="grade-name">S2</span>
+                            <span class="grade-price">₱100-120/kg</span>
+                        </div>
+                    </div>
+                    <div class="grade-card">
+                        <div class="grade-image-container">
+                            <img src="images/s3.jpg" alt="Grade S3" class="grade-image">
+                        </div>
+                        <div class="grade-info">
+                            <span class="grade-name">S3</span>
+                            <span class="grade-price">₱80-100/kg</span>
+                        </div>
+                    </div>
+                    <div class="grade-card">
+                        <div class="grade-image-container">
+                            <img src="images/m1.jpg" alt="Grade M1" class="grade-image">
+                        </div>
+                        <div class="grade-info">
+                            <span class="grade-name">M1</span>
+                            <span class="grade-price">₱30-50/kg</span>
+                        </div>
+                    </div>
+                    <div class="grade-card">
+                        <div class="grade-image-container">
+                            <img src="images/g.jpg" alt="Grade G" class="grade-image">
+                        </div>
+                        <div class="grade-info">
+                            <span class="grade-name">G</span>
+                            <span class="grade-price">₱40-60/kg</span>
+                        </div>
+                    </div>
+                </div>
+                
+              
+        <!-- Camera View (hidden by default) -->
+        <div class="camera-view" id="camera-view">
+            <div class="camera-header">
+                <button class="camera-help-btn" id="help-btn">
+                    <i class="fas fa-question"></i>
+                </button>
+                <button class="camera-close-btn" id="close-camera">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="camera-preview">
+                <video id="camera-preview" autoplay playsinline></video>
+                <div class="scan-overlay"></div>
+            </div>
+            <div class="scan-instruction">
+                <i class="fas fa-hand-point-down"></i> Place on abaca fiber
+            </div>
+            <div class="camera-controls">
+                <div class="camera-controls-container">
+                    <button class="camera-nav-item" id="upload-image">
+                        <i class="fas fa-images"></i>
+                        <span class="nav-label">Upload</span>
+                    </button>
+                    <button class="camera-capture-btn" id="capture-image">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Modal -->
+        <div class="loading-modal" id="loading-modal">
+            <div class="loading-screen">
+                <div class="scanning-container">
+                    <img id="scanning-preview" src="" alt="Scanning Abaca Fiber">
+                    <div class="scanning-grid"></div>
+                    <div class="scanning-line"></div>
+                </div>
+                <!-- Abaca icon with circular loading -->
+                <div class="abaca-icon-loading">
+                    <div class="abaca-icon-wrapper">
+                        <i class="fas fa-leaf abaca-loading-icon"></i>
+                        <svg class="loading-circle" viewBox="0 0 36 36">
+                            <path class="loading-circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                            <path class="loading-circle-fill" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="loading-text">Analyzing fiber quality<span class="bouncing-dots"><span></span><span></span><span></span></span></div>
+            </div>
+        </div>
+
+        <!-- Full Screen Result Content (with bottom-to-top animation) -->
+        <div class="result-content" id="result-content">
+            <!-- Back arrow button at the top left -->
+            <button class="result-back-arrow" id="result-back-arrow">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <!-- Share button next to the back arrow -->
+            <button class="result-share-btn" id="result-share-btn">
+                <i class="fas fa-share-alt"></i>
+            </button>
+            <div class="scanned-image-container">
+                <img id="scanned-image" class="scanned-image" src="" alt="Scanned Abaca Fiber">
+            </div>
+            
+            <div class="grade-result">
+                <div class="grade-title" id="grade-title">Grade S2</div>
+                <div class="confidence" id="confidence">95% Confidence</div>
+            </div>
+            
+            <div class="grade-info-container">
+                <div class="grade-info">
+                    <div class="row">
+                        <div class="col-md-4 col-12 info-section">
+                            <h6><i class="fas fa-tag"></i> Price</h6>
+                            <p id="price">₱100 - ₱120 per kg</p>
+                        </div>
+                        
+                        <div class="col-md-4 col-12 info-section">
+                            <h6><i class="fas fa-info-circle"></i> Description</h6>
+                            <p id="grade-description">High quality fibers with good length and strength. Slightly less uniform than premium grades but still excellent for most applications.</p>
+                        </div>
+                        
+                        <div class="col-md-4 col-12 info-section">
+                            <h6><i class="fas fa-tags"></i> Common Uses</h6>
+                            <p id="grade-uses">Quality papers, tea bags, filters, high-strength cordage, and decorative items.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-footer">
+                <div class="action-buttons">
+                    <button class="retry-btn" id="retry-btn" style="display: none;">
+                        <i class="fas fa-redo"></i>
+                        <span class="btn-label">Retry</span>
+                    </button>
+                    <button class="scan-again-btn" id="scan-again-btn">
+                        <i class="fas fa-camera"></i>
+                        <span class="btn-label">New</span>
+                    </button>
+                    <button class="save-btn" id="save-btn">
+                        <i class="fas fa-bookmark"></i>
+                        <span class="btn-label">Saved</span>
+                    </button>
+                </div>
+                <button class="done-btn" id="close-result" style="width: 100px;">Done</button>
+            </div>
+        </div>
+
+        <!-- Modern Error Modal -->
+        <div class="error-modal" id="error-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">Error</div>
+                    <button class="modal-close" id="close-error-modal">&times;</button>
+                </div>
+                
+                <div class="modal-body">
+                    <div class="d-flex flex-column align-items-center">
+                        <i class="fas fa-exclamation-circle error-icon"></i>
+                        <h5 class="error-title">Invalid Image</h5>
+                        <p class="error-message">The image does not appear to contain abaca fiber. Please try again with a clear photo of abaca fibers.</p>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button class="btn btn-try-again" id="retry-error-btn">
+                        <i class="fas fa-camera me-2"></i> Scan Again
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Modal with Fixed Continue Button -->
+        <div class="help-modal" id="help-modal">
+            <div class="help-modal-content">
+                <div class="help-modal-body">
+                    <h2 class="help-modal-title" style="margin-bottom: 60px; font-family: 'Urbanist', sans-serif; font-weight: 600;">Snap Guide</h2>
+                    
+                    <!-- Correct Example (larger) -->
+                    <div class="example-container" style="text-align: center; margin-bottom: 40px;">
+                        <div class="example-circle correct-example" style="width: 150px; height: 150px; margin: 0 auto 15px; position: relative;">
+                            <img src="static/image/s2.jpg" alt="Correct example" 
+                                 style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                            <div class="check-mark" style="position: absolute; bottom: 10px; right: 10px; background: #2E7D32; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-check" style="color: white; font-size: 14px;"></i>
+                            </div>
+                        </div>
+                        <div style="font-weight: 500; color: #2E7D32; font-family: 'Urbanist', sans-serif;">Perfect Shot</div>
+                    </div>
+                    
+                    <!-- Incorrect Examples -->
+                    <div class="examples-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; text-align: center;">
+                        <!-- Too Close -->
+                        <div class="example-item">
+                            <div class="example-circle" style="width: 100px; height: 100px; margin: 0 auto; position: relative;">
+                                <img src="static/image/s2.jpg" alt="Too close" 
+                                     style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                                <div class="x-mark" style="position: absolute; bottom: 5px; right: 5px; background: #dc3545; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-times" style="color: white; font-size: 10px;"></i>
+                                </div>
+                            </div>
+                            <div style="font-size: 0.85rem; margin-top: 8px; color: #dc3545; font-family: 'Urbanist', sans-serif;">Too Close</div>
+                        </div>
+                        
+                        <!-- Too Far -->
+                        <div class="example-item">
+                            <div class="example-circle" style="width: 100px; height: 100px; margin: 0 auto; position: relative;">
+                                <img src="static/image/s2.jpg" alt="Too far" 
+                                     style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                                <div class="x-mark" style="position: absolute; bottom: 5px; right: 5px; background: #dc3545; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-times" style="color: white; font-size: 10px;"></i>
+                                </div>
+                            </div>
+                            <div style="font-size: 0.85rem; margin-top: 8px; color: #dc3545; font-family: 'Urbanist', sans-serif;">Too Far</div>
+                        </div>
+                        
+                        <!-- Multiple Species -->
+                        <div class="example-item">
+                            <div class="example-circle" style="width: 100px; height: 100px; margin: 0 auto; position: relative;">
+                                <img src="static/image/s2.jpg" alt="Multiple species" 
+                                     style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                                <div class="x-mark" style="position: absolute; bottom: 5px; right: 5px; background: #dc3545; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-times" style="color: white; font-size: 10px;"></i>
+                                </div>
+                            </div>
+                            <div style="font-size: 0.85rem; margin-top: 8px; color: #dc3545; font-family: 'Urbanist', sans-serif;">Multiple Species</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="continue-btn-container">
+                    <button class="continue-btn" id="close-help-modal" style="font-family: 'Urbanist', sans-serif;">
+                        Continue
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation with labels -->
+        <div class="bottom-nav">
+            <div class="nav-container">
+                <a href="#" class="nav-item active" onclick="switchTab('scan')">
+                    <i class="fas fa-home"></i>
+                    <span class="nav-label">Home</span>
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('history')">
+                    <i class="fas fa-history"></i>
+                    <span class="nav-label">History</span>
+                </a>
+                <!-- Empty div to balance the space where the floating button would be -->
+                <div style="width: var(--floating-btn-size);"></div>
+                <a href="#" class="nav-item" onclick="switchTab('info')">
+                    <i class="fas fa-info"></i>
+                    <span class="nav-label">Info</span>
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('settings')">
+                    <i class="fas fa-cog"></i>
+                    <span class="nav-label">Settings</span>
+                </a>
+            </div>
+            <!-- Floating button remains icon-only -->
+            <button class="floating-btn" onclick="openCamera()">
+                <i class="fas fa-camera"></i>
+            </button>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Global variables
+        let currentTab = 'scan';
+        let stream = null;
+        let capturedImage = null;
+        let model;
+        let isModelLoading = false;
+
+        // Header scroll behavior
+        let lastScrollPosition = 0;
+        const header = document.querySelector('.header-container');
+        const headerHeight = header.offsetHeight;
+        document.querySelector('.content').style.paddingTop = `${headerHeight + 16}px`;
+
+        // Switch between tabs
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update navigation items
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            // In a real app, you would load different content here
+            if (tab !== 'scan') {
+                console.log(tab.charAt(0).toUpperCase() + tab.slice(1) + " tab would be displayed here in a full app implementation.");
+            }
+        }
+
+        // Open camera from floating button
+        function openCamera() {
+            document.getElementById('camera-view').style.display = 'flex';
+            document.getElementById('main-content').style.display = 'none';
+            
+            // Start camera
+            startCamera();
+        }
+
+        // Close camera view
+        document.getElementById('close-camera').addEventListener('click', function() {
+            closeCamera();
+            document.getElementById('camera-view').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+        });
+
+        // Start camera stream
+        function startCamera() {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                    .then(function(mediaStream) {
+                        stream = mediaStream;
+                        const video = document.getElementById('camera-preview');
+                        video.srcObject = mediaStream;
+                    })
+                    .catch(function(error) {
+                        console.error("Error accessing camera:", error);
+                        showErrorModal("Could not access the camera. Please ensure you have granted camera permissions.");
+                    });
+            } else {
+                showErrorModal("Camera access is not supported by your browser.");
+            }
+        }
+
+        // Close camera stream
+        function closeCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+                const video = document.getElementById('camera-preview');
+                video.srcObject = null;
+            }
+        }
+
+        // Capture image
+        document.getElementById('capture-image').addEventListener('click', function() {
+            if (!stream) return;
+            
+            const video = document.getElementById('camera-preview');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            
+            // Draw the current frame from the video onto the canvas
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // Convert canvas to blob
+            canvas.toBlob(function(blob) {
+                capturedImage = blob;
+                processCapturedImage(blob);
+            }, 'image/jpeg', 0.9);
+        });
+
+        // Upload image
+        document.getElementById('upload-image').addEventListener('click', function() {
+            // Create a file input element
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    capturedImage = file;
+                    processCapturedImage(file);
+                }
+            };
+            
+            // Trigger the file selection dialog
+            input.click();
+        });
+
+async function loadModel() {
+    if (model || isModelLoading) return model;
+    
+    isModelLoading = true;
+    const loadingModal = document.getElementById('loading-modal');
+    loadingModal.style.display = 'flex';
+    
+    try {
+        // Show model loading progress
+        const loadingText = document.querySelector('.loading-text');
+        loadingText.textContent = "Loading AI model...";
+        
+        // Reset progress circle
+        const progressCircle = document.querySelector('.loading-circle-fill');
+        progressCircle.setAttribute('stroke-dasharray', '0, 100');
+        
+        // Track progress
+        let currentProgress = 0;
+        let progressInterval = setInterval(() => {
+            currentProgress = Math.min(currentProgress + 1, 90); // Only go to 90% for loading
+            progressCircle.setAttribute('stroke-dasharray', `${currentProgress}, 100`);
+            loadingText.textContent = `Loading AI model: ${currentProgress}%`;
+        }, 50);
+        
+        // Load the Teachable Machine model from the provided URL
+        const modelURL = "https://teachablemachine.withgoogle.com/models/4QpZJrIp_/model.json";
+        const metadataURL = "https://teachablemachine.withgoogle.com/models/4QpZJrIp_/metadata.json";
+        
+        model = await tmImage.load(modelURL, metadataURL);
+        
+        // Complete loading animation
+        clearInterval(progressInterval);
+        currentProgress = 100;
+        progressCircle.setAttribute('stroke-dasharray', `${currentProgress}, 100`);
+        loadingText.textContent = "AI model loaded!";
+        
+        setTimeout(() => {
+            loadingModal.style.display = 'none';
+        }, 500);
+        
+        isModelLoading = false;
+        return model;
+    } catch (error) {
+        console.error('Error loading model:', error);
+        loadingModal.style.display = 'none';
+        showErrorModal("Failed to load the AI model. Please try again later.");
+        isModelLoading = false;
+        return null;
+    }
+}
+        // Process captured/uploaded image using the local model
+        async function processCapturedImage(imageBlob) {
+            let progressInterval;
+            
+            // Show loading modal
+            const loadingModal = document.getElementById('loading-modal');
+            const loadingText = document.querySelector('.loading-text');
+            loadingModal.style.display = 'flex';
+            
+            // Add back arrow to loading modal
+            const backArrow = document.createElement('div');
+            backArrow.className = 'loading-back-arrow';
+            backArrow.innerHTML = '<i class="fas fa-arrow-left"></i>';
+            loadingModal.querySelector('.loading-screen').prepend(backArrow);
+            
+            // Back arrow click handler
+            backArrow.addEventListener('click', function() {
+                clearInterval(progressInterval);
+                closeCamera();
+                loadingModal.style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+            });
+            
+            // Reset progress circle
+            const progressCircle = document.querySelector('.loading-circle-fill');
+            progressCircle.setAttribute('stroke-dasharray', '0, 100');
+            
+            // Close camera
+            closeCamera();
+            document.getElementById('camera-view').style.display = 'none';
+            
+            // Create preview of the captured image
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('scanning-preview').src = e.target.result;
+                document.getElementById('scanned-image').src = e.target.result;
+            };
+            reader.readAsDataURL(imageBlob);
+            
+            // Track progress
+            let currentProgress = 0;
+            progressInterval = setInterval(() => {
+                // Simulate different stages of processing
+                if (currentProgress < 30) {
+                    currentProgress += 1.5;
+                } else if (currentProgress < 80) {
+                    currentProgress += 1;
+                } else {
+                    currentProgress += 0.5;
+                }
+                
+                currentProgress = Math.min(currentProgress, 99);
+                progressCircle.setAttribute('stroke-dasharray', `${currentProgress}, 100`);
+                loadingText.textContent = `Analyzing fiber quality: ${Math.floor(currentProgress)}%`;
+            }, 100);
+            
+            try {
+                // Ensure model is loaded
+                if (!model) {
+                    await loadModel();
+                    if (!model) {
+                        throw new Error("Model failed to load");
+                    }
+                }
+                
+                // Create an image element from the blob
+                const img = await createImageBitmap(imageBlob);
+                
+                // Predict the image class
+                const prediction = await model.predict(img);
+                
+                // Find the top prediction
+                let topPrediction = prediction[0];
+                for (let i = 1; i < prediction.length; i++) {
+                    if (prediction[i].probability > topPrediction.probability) {
+                        topPrediction = prediction[i];
+                    }
+                }
+                
+                clearInterval(progressInterval);
+                
+                // Animate to 100% completion
+                const animateTo100 = () => {
+                    currentProgress += 2;
+                    if (currentProgress > 100) currentProgress = 100;
+                    
+                    progressCircle.setAttribute('stroke-dasharray', `${currentProgress}, 100`);
+                    loadingText.textContent = `Analyzing fiber quality: ${Math.floor(currentProgress)}%`;
+                    
+                    if (currentProgress < 100) {
+                        requestAnimationFrame(animateTo100);
+                    } else {
+                        loadingModal.style.display = 'none';
+                        
+                        // Format the results for display
+                        const result = {
+                            grade: topPrediction.className,
+                            confidence: topPrediction.probability,
+                            price: getPriceForGrade(topPrediction.className),
+                            description: getDescriptionForGrade(topPrediction.className),
+                            uses: getUsesForGrade(topPrediction.className)
+                        };
+                        
+                        displayResults(result);
+                    }
+                };
+                
+                animateTo100();
+            } catch (error) {
+                clearInterval(progressInterval);
+                console.error('Error:', error);
+                loadingModal.style.display = 'none';
+                showErrorModal("The image does not appear to contain abaca fiber. Please try again with a clear photo of abaca fibers.");
+            }
+        }
+
+        // Helper functions to get grade information
+        function getPriceForGrade(grade) {
+            const prices = {
+                'S2': '₱100 - ₱120 per kg',
+                'S3': '₱80 - ₱100 per kg',
+                'M1': '₱30 - ₱50 per kg',
+                'G': '₱40 - ₱60 per kg'
+            };
+            return prices[grade] || 'Price not available';
+        }
+
+        function getDescriptionForGrade(grade) {
+            const descriptions = {
+                'S2': 'High quality fibers with good length and strength. Slightly less uniform than premium grades but still excellent for most applications.',
+                'S3': 'Good quality fibers with moderate length and strength. May have some variation in color and texture.',
+                'M1': 'Mixed quality fibers with varying lengths and strengths. Contains the most impurities among all grades.',
+                'G': 'General purpose fibers with adequate strength for most applications. May contain some impurities.'
+            };
+            return descriptions[grade] || 'No description available for this grade.';
+        }
+
+        function getUsesForGrade(grade) {
+            const uses = {
+                'S2': 'Quality papers, tea bags, filters, high-strength cordage, and decorative items.',
+                'S3': 'General purpose papers, medium-strength ropes, handicrafts, and packaging materials.',
+                'M1': 'Lowest grade applications where fiber quality is not critical, such as some composite materials and basic padding.',
+                'G': 'Industrial papers, basic cordage, low-cost handicrafts, and reinforcement materials.'
+            };
+            return uses[grade] || 'Common uses not specified for this grade.';
+        }
+
+        // Display analysis results
+        function displayResults(data) {
+            const errorModal = document.getElementById('error-modal');
+            const resultContent = document.getElementById('result-content');
+            const retryBtn = document.getElementById('retry-btn');
+            const scanAgainBtn = document.getElementById('scan-again-btn');
+            
+            if (data.error) {
+                // Show error modal
+                document.querySelector('.error-title').textContent = data.error || 'Error';
+                document.querySelector('.error-message').textContent = data.description || 'The image does not appear to contain abaca fiber. Please try again with a clear photo of abaca fibers.';
+                errorModal.classList.add('show');
+            } else {
+                // Set grade-specific styling
+                resultContent.className = 'result-content';
+                const gradeClass = data.grade.toLowerCase().replace(' ', '-');
+                resultContent.classList.add(gradeClass);
+                
+                // Update result view with successful results
+                document.getElementById('grade-title').textContent = data.grade;
+                document.getElementById('confidence').textContent = `${Math.round(data.confidence * 100)}% Confidence`;
+                document.getElementById('price').textContent = data.price;
+                document.getElementById('grade-description').textContent = data.description;
+                document.getElementById('grade-uses').textContent = data.uses;
+                
+                // Show scan again button and hide retry button
+                retryBtn.style.display = 'none';
+                scanAgainBtn.style.display = 'flex';
+                
+                // Show result content with bottom-to-top animation
+                resultContent.style.display = 'flex';
+                setTimeout(() => {
+                    resultContent.classList.add('show');
+                }, 10);
+                
+                errorModal.classList.remove('show');
+            }
+        }
+
+        // Show error modal
+        function showErrorModal(message) {
+            const errorModal = document.getElementById('error-modal');
+            document.querySelector('.error-title').textContent = 'Invalid Image';
+            document.querySelector('.error-message').textContent = message;
+            errorModal.style.display = 'flex';
+            setTimeout(() => errorModal.classList.add('show'), 10);
+        }
+
+        // Retry button handler for error modal - now opens camera directly
+        document.getElementById('retry-error-btn').addEventListener('click', function() {
+            document.getElementById('error-modal').classList.remove('show');
+            setTimeout(() => {
+                document.getElementById('error-modal').style.display = 'none';
+                openCamera();
+            }, 300);
+        });
+
+        // Retry button handler for result view
+        document.getElementById('retry-btn').addEventListener('click', function() {
+            document.getElementById('result-content').classList.remove('show');
+            setTimeout(() => {
+                document.getElementById('result-content').style.display = 'none';
+                if (capturedImage) {
+                    processCapturedImage(capturedImage);
+                } else {
+                    openCamera();
+                }
+            }, 400);
+        });
+
+        // Scan again button handler
+        document.getElementById('scan-again-btn').addEventListener('click', function() {
+            document.getElementById('result-content').classList.remove('show');
+            setTimeout(() => {
+                document.getElementById('result-content').style.display = 'none';
+                openCamera();
+            }, 400);
+        });
+
+        // Close error modal
+        document.getElementById('close-error-modal').addEventListener('click', function() {
+            document.getElementById('error-modal').classList.remove('show');
+            setTimeout(() => {
+                document.getElementById('error-modal').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+            }, 300);
+        });
+
+        // Close result view
+        document.getElementById('close-result').addEventListener('click', function() {
+            document.getElementById('result-content').classList.remove('show');
+            setTimeout(() => {
+                document.getElementById('result-content').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+            }, 400);
+        });
+
+        // Close camera when navigating away
+        window.addEventListener('beforeunload', function() {
+            closeCamera();
+        });
+
+        // Prevent zooming on double-tap
+        document.addEventListener('dblclick', function(e) {
+            e.preventDefault();
+        }, { passive: false });
+
+        // Prevent scrolling when result view is open
+        document.getElementById('result-content').addEventListener('touchmove', function(e) {
+            if (this.classList.contains('show')) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        // Help modal functionality
+        document.getElementById('help-btn').addEventListener('click', function() {
+            document.getElementById('help-modal').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('help-modal').classList.add('show');
+            }, 10);
+        });
+
+        document.getElementById('close-help-modal').addEventListener('click', function() {
+            document.getElementById('help-modal').classList.remove('show');
+            setTimeout(() => {
+                document.getElementById('help-modal').style.display = 'none';
+            }, 300);
+        });
+
+        // Scroll behavior for header
+        window.addEventListener('scroll', function() {
+            const currentScrollPosition = window.pageYOffset;
+            const header = document.querySelector('.header-container');
+            const headerHeight = header.offsetHeight;
+            
+            // For mobile browsers that support scroll events during rubber banding
+            if (currentScrollPosition <= 0) {
+                header.classList.remove('hide');
+                header.classList.remove('compact');
+                return;
+            }
+            
+            // Scrolling down
+            if (currentScrollPosition > lastScrollPosition) {
+                // Hide header when scrolling down past a certain threshold
+                if (currentScrollPosition > headerHeight) {
+                    header.classList.add('hide');
+                }
+            } 
+            // Scrolling up
+            else {
+                // Show header when scrolling up
+                header.classList.remove('hide');
+                
+                // Add compact style when scrolled down
+                if (currentScrollPosition > headerHeight) {
+                    header.classList.add('compact');
+                } else {
+                    header.classList.remove('compact');
+                }
+            }
+            
+            lastScrollPosition = currentScrollPosition;
+        });
+
+        // Back arrow in result view
+        document.getElementById('result-back-arrow').addEventListener('click', function() {
+            document.getElementById('result-content').classList.remove('show');
+            setTimeout(() => {
+                document.getElementById('result-content').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+            }, 400);
+        });
+
+        // Share button in result view
+        document.getElementById('result-share-btn').addEventListener('click', async function() {
+            try {
+                if (navigator.share) {
+                    await navigator.share({
+                        title: 'Abaca Fiber Grade',
+                        text: `I scanned an abaca fiber and identified it as ${document.getElementById('grade-title').textContent} with ${document.getElementById('confidence').textContent}.`,
+                        url: window.location.href
+                    });
+                } else {
+                    // Fallback for browsers that don't support Web Share API
+                    const tempInput = document.createElement('input');
+                    document.body.appendChild(tempInput);
+                    tempInput.value = `Abaca Fiber Grade: ${document.getElementById('grade-title').textContent} (${document.getElementById('confidence').textContent}) - ${window.location.href}`;
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    
+                    alert('Result copied to clipboard!');
+                }
+            } catch (err) {
+                console.error('Error sharing:', err);
+            }
+        });
+
+        // Save button functionality
+        document.getElementById('save-btn').addEventListener('click', function() {
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.classList.toggle('active');
+            
+            if (saveBtn.classList.contains('active')) {
+                saveBtn.querySelector('.btn-label').textContent = 'Saved';
+                saveBtn.querySelector('i').className = 'fas fa-check';
+        
+                // Here you would typically save the result to local storage or a database
+                const result = {
+                    grade: document.getElementById('grade-title').textContent,
+                    confidence: document.getElementById('confidence').textContent,
+                    price: document.getElementById('price').textContent,
+                    image: document.getElementById('scanned-image').src,
+                    timestamp: new Date().toISOString()
+                };
+                
+                // Simple localStorage implementation
+                let savedScans = JSON.parse(localStorage.getItem('savedScans')) || [];
+                savedScans.push(result);
+                localStorage.setItem('savedScans', JSON.stringify(savedScans));
+            } else {
+                saveBtn.querySelector('.btn-label').textContent = 'Save';
+                saveBtn.querySelector('i').className = 'fas fa-bookmark';
+                
+          
+                let savedScans = JSON.parse(localStorage.getItem('savedScans')) || [];
+                savedScans = savedScans.filter(scan => 
+                    scan.grade !== document.getElementById('grade-title').textContent || 
+                    scan.timestamp < new Date(Date.now() - 1000) // crude way to avoid removing all
+                );
+                localStorage.setItem('savedScans', JSON.stringify(savedScans));
+            }
+        });
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Preload the model when the app starts
+            loadModel().then(() => {
+                console.log('Model loaded and ready');
+            }).catch(err => {
+                console.error('Model loading failed:', err);
+            });
+            
+    
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.classList.remove('active');
+            saveBtn.querySelector('.btn-label').textContent = 'Save';
+            saveBtn.querySelector('i').className = 'fas fa-bookmark';
+        });
+    </script>
+</body>
+</html>
